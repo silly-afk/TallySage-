@@ -1,2 +1,157 @@
-# TallySage-
-一个小组作业
+# TallySage
+
+TallySage 是一个中医体质自评与调养随访数据库课程项目。用户通过填写体质自评问卷，由系统自动汇总得分、判定主要体质、匹配调养方案，并保存每次测评记录，支持查看历史测评和多次随访。
+
+> 本项目仅用于中医体质自评、健康调养科普与随访管理，不做疾病诊断，不开具药物处方。
+
+## 功能概览
+
+- 用户信息管理
+- 体质自评问卷
+- 自动汇总得分
+- 主要体质判定
+- 调养方案匹配
+- 测评结果保存
+- 用户历史测评查询
+- 管理员维护体质类型、题目和调养方案
+
+## 技术栈
+
+| 项目 | 内容 |
+|---|---|
+| 数据库 | Microsoft SQL Server 2019 Developer Edition |
+| 管理工具 | SQL Server Management Studio 20 |
+| 脚本语言 | T-SQL |
+| 数据库名 | `tallysage` |
+| 默认实例 | `MSSQLSERVER` |
+
+## 仓库结构
+
+```text
+TallySage/
+├── README.md
+├── docs/
+│   ├── er-model.md          # E-R 图、关系模型、约束说明
+│   ├── requirements.md      # 需求分析
+│   ├── modules.md           # 功能模块图与模块说明
+│   └── report.md            # 实验报告
+└── sql/
+    ├── 01_schema.sql        # 建库、建表、约束和索引
+    ├── 02_procedures.sql    # 存储过程
+    ├── 03_seed.sql          # 演示数据
+    └── 04_demo.sql          # 完整演示流程
+```
+
+## 数据库设计
+
+系统包含 6 张核心表：
+
+| 表名 | 说明 |
+|---|---|
+| `users` | 用户表，包含普通用户和管理员 |
+| `constitution_type` | 体质类型表，9 种体质 |
+| `question` | 问卷题目表，每题对应一种体质类型 |
+| `care_plan` | 调养方案表，每种体质可有多套方案 |
+| `assessment` | 测评记录表，一次测评/一次随访 |
+| `answer` | 答题记录表，一次测评的逐题得分 |
+
+详细设计见 [docs/er-model.md](docs/er-model.md)。
+
+## 核心存储过程
+
+| 存储过程 | 作用 |
+|---|---|
+| `dbo.usp_SubmitAssessment` | 提交测评，自动算分、判定体质、匹配方案 |
+| `dbo.usp_GetAssessmentResult` | 查询某次测评结果和各体质得分 |
+| `dbo.usp_GetUserHistory` | 查询用户历史测评 |
+
+核心计分规则：
+
+```text
+每题属于一种体质类型
+→ 按 TypeID 汇总得分
+→ 总分最高的体质作为主要体质
+→ 同分时取 TypeID 较小者
+→ 匹配该体质下启用的最新调养方案
+```
+
+## 执行顺序
+
+在 SQL Server 2019 中按顺序执行：
+
+```powershell
+sqlcmd -S localhost -E -i sql/01_schema.sql
+sqlcmd -S localhost -E -d tallysage -i sql/02_procedures.sql
+sqlcmd -S localhost -E -d tallysage -i sql/03_seed.sql
+sqlcmd -S localhost -E -d tallysage -i sql/04_demo.sql
+```
+
+也可以在 SSMS 中依次打开这些文件并执行。
+
+> `03_seed.sql` 会清空业务数据并重新写入演示数据，请勿在有正式数据的环境直接执行。
+
+## 演示
+
+执行 `04_demo.sql` 后，会模拟 `demo` 用户完成一次气虚质倾向的测评。
+
+查看测评结果：
+
+```sql
+USE tallysage;
+GO
+
+EXEC dbo.usp_GetAssessmentResult @AssessmentID = 1;
+GO
+```
+
+查看用户历史：
+
+```sql
+EXEC dbo.usp_GetUserHistory @UserID = 1;
+GO
+```
+
+预期结果：
+
+```text
+用户：demo
+主要体质：气虚质
+匹配方案：气虚质益气调养
+总分：42
+气虚质得分：10
+其他体质得分：各 4
+```
+
+重复执行 `04_demo.sql` 可以新增一条测评记录，用于演示多次随访。
+
+## 文档
+
+- [需求分析](docs/requirements.md)
+- [E-R 图与关系模型](docs/er-model.md)
+- [功能模块](docs/modules.md)
+- [实验报告](docs/report.md)
+
+## 当前状态
+
+已完成：
+
+- SQL Server 2019 数据库和 SSMS 环境
+- 6 张表、主外键、唯一约束、CHECK 约束和索引
+- 自动算分、体质判定、方案匹配存储过程
+- 9 种体质、18 道题、9 套方案的演示数据
+- 完整测评和历史查询演示
+- 需求分析、功能模块、E-R、实验报告文档
+
+后续可扩展：
+
+- 登录鉴权和权限管理
+- Web 管理后台
+- 更完整的中医体质量表计分规则
+- 视图和触发器
+- 体质得分图表展示
+
+## 说明
+
+- 当前种子用户密码字段为占位值，未实现真实登录鉴权。
+- 当前演示以数据库层和 SSMS 为主，尚未实现 Web 前端。
+- 演示数据仅用于课程展示，不构成医疗建议。
