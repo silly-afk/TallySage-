@@ -21,12 +21,12 @@ DELETE FROM dbo.question;
 DELETE FROM dbo.constitution_type;
 DELETE FROM dbo.users;
 
-DBCC CHECKIDENT ('dbo.answer', RESEED, 0);
-DBCC CHECKIDENT ('dbo.assessment', RESEED, 0);
-DBCC CHECKIDENT ('dbo.care_plan', RESEED, 0);
-DBCC CHECKIDENT ('dbo.question', RESEED, 0);
-DBCC CHECKIDENT ('dbo.constitution_type', RESEED, 0);
-DBCC CHECKIDENT ('dbo.users', RESEED, 0);
+DBCC CHECKIDENT ('dbo.answer', RESEED, 1);
+DBCC CHECKIDENT ('dbo.assessment', RESEED, 1);
+DBCC CHECKIDENT ('dbo.care_plan', RESEED, 1);
+DBCC CHECKIDENT ('dbo.question', RESEED, 1);
+DBCC CHECKIDENT ('dbo.constitution_type', RESEED, 1);
+DBCC CHECKIDENT ('dbo.users', RESEED, 1);
 
 -- 演示用户
 INSERT INTO dbo.users (UserName, PasswordHash, Gender, BirthDate, Phone, [Role])
