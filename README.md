@@ -141,6 +141,19 @@ GO
 
 重复执行 `04_demo.sql` 可以新增一条测评记录，用于演示多次随访。
 
+脚本最后还会依次查询并显示数据库中的全部表：
+
+```text
+users
+constitution_type
+question
+care_plan
+assessment
+answer
+```
+
+所以运行一次 `04_demo.sql`，既能看到测评结果，也能直接看到 6 张表的真实数据。
+
 ## Web 交互原型
 
 `web/` 目录提供了一个可以直接点选操作的 Web 演示，后端直接调用 SQL Server 存储过程，不再只是静态 SQL 截图。
