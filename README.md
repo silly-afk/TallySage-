@@ -45,14 +45,18 @@ TallySage/
 │   ├── 02_procedures.sql    # 存储过程
 │   ├── 03_seed.sql          # 演示数据
 │   └── 04_demo.sql          # 完整演示流程
-└── web/
-    ├── server.js            # Express 后端，调用 SQL Server 存储过程
-    ├── package.json
-    ├── .env.example
-    └── public/
-        ├── index.html       # 交互页面
-        ├── styles.css       # 页面样式
-        └── app.js           # 前端逻辑
+├── web/
+│   ├── server.js            # Express 后端，调用 SQL Server 存储过程
+│   ├── package.json
+│   ├── .env.example
+│   └── public/
+│       ├── index.html       # 交互页面
+│       ├── styles.css       # 页面样式
+│       └── app.js           # 前端逻辑
+└── web-offline/
+    ├── index.html           # 可直接双击打开的离线展示页
+    ├── styles.css           # 页面样式
+    └── app.js               # 内嵌演示数据，浏览器本地计算
 ```
 
 ## 数据库设计
@@ -178,6 +182,30 @@ http://localhost:3000
 - 如果实例不是 `localhost`，可以复制 `web/.env.example` 为 `web/.env`，修改 `DB_SERVER` / `DB_NAME`。
 - 当前 Web 原型使用演示用户 `demo`，尚未实现真实登录和权限管理。
 
+## 离线展示网页
+
+`web-offline/` 目录是一个可以直接双击打开的离线展示页，不需要 Node.js，也不需要连接 SQL Server。
+
+打开方式：
+
+```text
+双击 web-offline/index.html
+```
+
+包含：
+
+- 首页与项目说明
+- 18 道题逐题作答
+- 快速输入：输入 18 个分数一次提交
+- 自动算分、体质判定、调养方案匹配
+- 历史记录保存在浏览器 `localStorage`
+
+说明：
+
+- 离线页把演示数据内嵌在 `app.js` 中，使用浏览器本地计算；
+- 它适合直接演示、换设备展示或发给别人看；
+- 如果需要真实写入 SQL Server，请使用 `web/` 完整版。
+
 ## 文档
 
 - [需求分析](docs/requirements.md)
@@ -195,6 +223,7 @@ http://localhost:3000
 - 9 种体质、18 道题、9 套方案的演示数据
 - 完整测评和历史查询演示
 - Node.js Web 交互原型：逐题作答、结果、调养方案、历史记录
+- 可直接双击打开的离线展示网页 `web-offline/index.html`
 - 需求分析、功能模块、E-R、实验报告文档
 
 后续可扩展：
@@ -208,5 +237,6 @@ http://localhost:3000
 ## 说明
 
 - 当前已实现 Web 交互原型，使用演示用户 `demo`，尚未实现真实登录鉴权。
-- Web 原型通过 Windows 身份验证连接本地 SQL Server，不在代码中保存数据库密码。
+- `web/` 完整版通过 Windows 身份验证连接本地 SQL Server，不在代码中保存数据库密码。
+- `web-offline/` 离线展示页使用浏览器本地数据，不连接数据库，适合直接演示。
 - 演示数据仅用于课程展示，不构成医疗建议。
