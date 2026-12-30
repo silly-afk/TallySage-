@@ -1,19 +1,40 @@
 # TallySage
 
-TallySage 是一个中医体质自评与调养随访数据库课程项目。用户通过填写体质自评问卷，由系统自动汇总得分、判定主要体质、匹配调养方案，并保存每次测评记录，支持查看历史测评和多次随访。
+TallySage 是一个以 **SQL Server 数据库为核心** 的课程项目：中医体质自评与调养随访。
+
+项目的核心工作包括：
+
+- 需求分析与业务流程
+- E-R 图与关系模型
+- 6 张核心表、主外键、UNIQUE、CHECK 约束和索引
+- 存储过程、表值参数、事务和异常处理
+- 自动算分、体质判定、调养方案匹配
+- 测试数据和可复现的 SQL 演示
 
 > 本项目仅用于中医体质自评、健康调养科普与随访管理，不做疾病诊断，不开具药物处方。
 
-## 功能概览
+## 项目定位
 
-- 用户信息管理
-- 体质自评问卷
-- 自动汇总得分
-- 主要体质判定
-- 调养方案匹配
-- 测评结果保存
-- 用户历史测评查询
-- 管理员维护体质类型、题目和调养方案
+```text
+SQL Server 数据库 + T-SQL 存储过程：项目核心
+SSMS / sqlcmd 演示：数据库验证方式
+Web 页面：辅助展示层，不是课程核心
+```
+
+答辩时应先讲数据库设计、约束、存储过程和测试结果，最后再用 Web 页面辅助展示。
+
+## 汇报主线
+
+```text
+1. 需求分析与业务流程
+2. E-R 图和关系模型
+3. 6 张表及主外键、UNIQUE、CHECK 约束
+4. 3 个存储过程与事务
+5. 自动算分、体质判定、调养方案匹配
+6. 测试数据与运行结果
+7. SSMS 中验证 assessment / answer 落库
+8. 最后展示 Web 界面（可选）
+```
 
 ## 技术栈
 
@@ -22,9 +43,9 @@ TallySage 是一个中医体质自评与调养随访数据库课程项目。用�
 | 数据库 | Microsoft SQL Server 2019 Developer Edition |
 | 管理工具 | SQL Server Management Studio 20 |
 | 脚本语言 | T-SQL |
-| Web 原型 | Node.js + Express + mssql（Windows 身份验证） |
 | 数据库名 | `tallysage` |
 | 默认实例 | `MSSQLSERVER` |
+| 展示层（非核心） | Node.js + Express + 离线 HTML 展示页 |
 
 ## 仓库结构
 
@@ -36,27 +57,14 @@ TallySage/
 │   ├── requirements.md      # 需求分析
 │   ├── modules.md           # 功能模块图与模块说明
 │   ├── report.md            # 实验报告
-│   └── screenshots/         # Web 原型截图
-│       ├── web-home.png
-│       ├── web-quiz.png
-│       └── web-result.png
+│   └── screenshots/         # Web 展示层截图
 ├── sql/
-│   ├── 01_schema.sql        # 建库、建表、约束和索引
-│   ├── 02_procedures.sql    # 存储过程
-│   ├── 03_seed.sql          # 演示数据
-│   └── 04_demo.sql          # 完整演示流程
-├── web/
-│   ├── server.js            # Express 后端，调用 SQL Server 存储过程
-│   ├── package.json
-│   ├── .env.example
-│   └── public/
-│       ├── index.html       # 交互页面
-│       ├── styles.css       # 页面样式
-│       └── app.js           # 前端逻辑
-└── web-offline/
-    ├── index.html           # 可直接双击打开的离线展示页
-    ├── styles.css           # 页面样式
-    └── app.js               # 内嵌演示数据，浏览器本地计算
+│   ├── 01_schema.sql        # 核心：建库、建表、约束和索引
+│   ├── 02_procedures.sql    # 核心：存储过程
+│   ├── 03_seed.sql          # 核心：演示数据
+│   └── 04_demo.sql          # 核心：完整演示流程
+├── web/                     # 展示层：本机完整版 Web
+└── web-offline/             # 展示层：离线网页，不连接数据库
 ```
 
 ## 数据库设计
@@ -71,6 +79,14 @@ TallySage/
 | `care_plan` | 调养方案表，每种体质可有多套方案 |
 | `assessment` | 测评记录表，一次测评/一次随访 |
 | `answer` | 答题记录表，一次测评的逐题得分 |
+
+主要约束：
+
+- 主键：6 张表均使用自增主键
+- 外键：保证测评、答题、题目、体质和方案之间的引用完整性
+- 唯一约束：用户名唯一、体质名称唯一、同一次测评同一道题只能作答一次
+- CHECK 约束：性别、角色、启用状态和题目得分范围
+- 索引：用户、时间、体质类型等常用查询字段
 
 详细设计见 [docs/er-model.md](docs/er-model.md)。
 
@@ -92,6 +108,13 @@ TallySage/
 → 匹配该体质下启用的最新调养方案
 ```
 
+核心 SQL 特性：
+
+- 表值参数 `dbo.AnswerInput` 一次传入整套答案
+- 事务保证 `assessment` 主记录和 `answer` 明细一致
+- `TRY...CATCH` + `THROW` 统一处理错误
+- 同分处理规则明确，结果稳定
+
 ## 执行顺序
 
 在 SQL Server 2019 中按顺序执行：
@@ -107,7 +130,7 @@ sqlcmd -S localhost -E -d tallysage -i sql/04_demo.sql
 
 > `03_seed.sql` 会清空业务数据并重新写入演示数据，请勿在有正式数据的环境直接执行。
 
-## 演示
+## SQL 演示与验证
 
 执行 `04_demo.sql` 后，会模拟 `demo` 用户完成一次气虚质倾向的测评。
 
@@ -139,8 +162,6 @@ GO
 其他体质得分：各 4
 ```
 
-重复执行 `04_demo.sql` 可以新增一条测评记录，用于演示多次随访。
-
 脚本最后还会依次查询并显示数据库中的全部表：
 
 ```text
@@ -152,26 +173,35 @@ assessment
 answer
 ```
 
-所以运行一次 `04_demo.sql`，既能看到测评结果，也能直接看到 6 张表的真实数据。
+测试数据规模：
 
-## Web 交互原型
+```text
+users               2
+constitution_type   9
+question            18
+care_plan           9
+assessment          每次测评 1 条
+answer              每次测评 18 条
+```
 
-`web/` 目录提供了一个可以直接点选操作的 Web 演示，后端直接调用 SQL Server 存储过程，不再只是静态 SQL 截图。
+## 文档
 
-包含：
+- [需求分析](docs/requirements.md)
+- [E-R 图与关系模型](docs/er-model.md)
+- [功能模块](docs/modules.md)
+- [实验报告](docs/report.md)
 
-- 首页与项目说明
-- 18 道题逐题作答
-- 快速输入：输入 18 个 1–5 的分数，一次提交直接出结果
-- 提交后展示主要体质、总分、各体质得分和调养建议
-- 历史测评列表与详情查看
-- 与 SQL Server 真实连接，不是前端假数据
+## 附：Web 展示层（非核心）
 
-![TallySage Web 首页](docs/screenshots/web-home.png)
+Web 页面只用于让老师和同学更直观地看到项目在做什么，**不替代数据库设计和 SQL 演示**。
 
-![TallySage 问卷页](docs/screenshots/web-quiz.png)
+### 1. 本机完整版
 
-![TallySage 测评结果页](docs/screenshots/web-result.png)
+`web/` 通过 Express API 调用 SQL Server 存储过程，可以现场验证数据库交互：
+
+```text
+http://localhost:3000
+```
 
 启动方式：
 
@@ -181,75 +211,63 @@ npm install
 npm start
 ```
 
-然后打开：
+提交测评后，数据库会新增：
 
 ```text
-http://localhost:3000
+assessment 1 条
+answer     18 条
 ```
 
-说明：
+### 2. 公开在线展示版
 
-- 使用 Windows 身份验证连接本机 SQL Server，不需要在代码或 `.env` 中写入 `sa` 密码。
-- 需要先执行 `sql/01_schema.sql` 到 `sql/04_demo.sql`。
-- 需要本机已安装 ODBC Driver 17 for SQL Server（SQL Server 安装时通常已安装）。
-- 如果实例不是 `localhost`，可以复制 `web/.env.example` 为 `web/.env`，修改 `DB_SERVER` / `DB_NAME`。
-- 当前 Web 原型使用演示用户 `demo`，尚未实现真实登录和权限管理。
-
-## 离线展示网页
-
-`web-offline/` 目录是一个可以直接双击打开的离线展示页，不需要 Node.js，也不需要连接 SQL Server。
-
-打开方式：
+公开网址：
 
 ```text
-双击 web-offline/index.html
+https://37swdcs9h2ghcmluph5.traesite.cn
 ```
 
-包含：
+该版本是**纯前端离线展示版**：
 
-- 首页与项目说明
-- 18 道题逐题作答
-- 快速输入：输入 18 个分数一次提交
-- 自动算分、体质判定、调养方案匹配
-- 历史记录保存在浏览器 `localStorage`
+- 数据保存在浏览器 `localStorage`
+- 不调用 SQL Server
+- 不写入 `assessment` / `answer`
+- 仅用于界面展示和快速体验
 
-说明：
+### 3. 界面截图
 
-- 离线页把演示数据内嵌在 `app.js` 中，使用浏览器本地计算；
-- 它适合直接演示、换设备展示或发给别人看；
-- 如果需要真实写入 SQL Server，请使用 `web/` 完整版。
+![TallySage Web 首页](docs/screenshots/web-home.png)
 
-## 文档
+![TallySage 问卷页](docs/screenshots/web-quiz.png)
 
-- [需求分析](docs/requirements.md)
-- [E-R 图与关系模型](docs/er-model.md)
-- [功能模块](docs/modules.md)
-- [实验报告](docs/report.md)
+![TallySage 测评结果页](docs/screenshots/web-result.png)
 
 ## 当前状态
 
-已完成：
+SQL 核心已完成：
 
 - SQL Server 2019 数据库和 SSMS 环境
 - 6 张表、主外键、唯一约束、CHECK 约束和索引
 - 自动算分、体质判定、方案匹配存储过程
+- 事务、表值参数和异常处理
 - 9 种体质、18 道题、9 套方案的演示数据
-- 完整测评和历史查询演示
-- Node.js Web 交互原型：逐题作答、结果、调养方案、历史记录
-- 可直接双击打开的离线展示网页 `web-offline/index.html`
+- 完整测评、历史查询和全表查询演示
 - 需求分析、功能模块、E-R、实验报告文档
+
+展示层（附加）：
+
+- 本机完整版 Web：可调用存储过程并写入数据库
+- 离线展示网页：可双击打开，也可通过公开网址访问
 
 后续可扩展：
 
-- 登录鉴权和权限管理
-- Web 管理后台
 - 更完整的中医体质量表计分规则
 - 视图和触发器
-- 体质得分图表展示
+- 登录鉴权和权限管理
+- Web 管理后台（可选）
 
 ## 说明
 
-- 当前已实现 Web 交互原型，使用演示用户 `demo`，尚未实现真实登录鉴权。
-- `web/` 完整版通过 Windows 身份验证连接本地 SQL Server，不在代码中保存数据库密码。
-- `web-offline/` 离线展示页使用浏览器本地数据，不连接数据库，适合直接演示。
+- 课程核心是 SQL Server 数据库设计、约束、存储过程和测试。
+- 本机 `web/` 完整版通过 Windows 身份验证连接本地 SQL Server，不在代码中保存数据库密码。
+- 公开在线展示版只使用浏览器本地数据，不连接数据库。
 - 演示数据仅用于课程展示，不构成医疗建议。
