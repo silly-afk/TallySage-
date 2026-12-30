@@ -22,6 +22,7 @@ TallySage 是一个中医体质自评与调养随访数据库课程项目。用�
 | 数据库 | Microsoft SQL Server 2019 Developer Edition |
 | 管理工具 | SQL Server Management Studio 20 |
 | 脚本语言 | T-SQL |
+| Web 原型 | Node.js + Express + mssql（Windows 身份验证） |
 | 数据库名 | `tallysage` |
 | 默认实例 | `MSSQLSERVER` |
 
@@ -34,12 +35,24 @@ TallySage/
 │   ├── er-model.md          # E-R 图、关系模型、约束说明
 │   ├── requirements.md      # 需求分析
 │   ├── modules.md           # 功能模块图与模块说明
-│   └── report.md            # 实验报告
-└── sql/
-    ├── 01_schema.sql        # 建库、建表、约束和索引
-    ├── 02_procedures.sql    # 存储过程
-    ├── 03_seed.sql          # 演示数据
-    └── 04_demo.sql          # 完整演示流程
+│   ├── report.md            # 实验报告
+│   └── screenshots/         # Web 原型截图
+│       ├── web-home.png
+│       ├── web-quiz.png
+│       └── web-result.png
+├── sql/
+│   ├── 01_schema.sql        # 建库、建表、约束和索引
+│   ├── 02_procedures.sql    # 存储过程
+│   ├── 03_seed.sql          # 演示数据
+│   └── 04_demo.sql          # 完整演示流程
+└── web/
+    ├── server.js            # Express 后端，调用 SQL Server 存储过程
+    ├── package.json
+    ├── .env.example
+    └── public/
+        ├── index.html       # 交互页面
+        ├── styles.css       # 页面样式
+        └── app.js           # 前端逻辑
 ```
 
 ## 数据库设计
@@ -124,6 +137,47 @@ GO
 
 重复执行 `04_demo.sql` 可以新增一条测评记录，用于演示多次随访。
 
+## Web 交互原型
+
+`web/` 目录提供了一个可以直接点选操作的 Web 演示，后端直接调用 SQL Server 存储过程，不再只是静态 SQL 截图。
+
+包含：
+
+- 首页与项目说明
+- 18 道题逐题作答
+- 快速输入：输入 18 个 1–5 的分数，一次提交直接出结果
+- 提交后展示主要体质、总分、各体质得分和调养建议
+- 历史测评列表与详情查看
+- 与 SQL Server 真实连接，不是前端假数据
+
+![TallySage Web 首页](docs/screenshots/web-home.png)
+
+![TallySage 问卷页](docs/screenshots/web-quiz.png)
+
+![TallySage 测评结果页](docs/screenshots/web-result.png)
+
+启动方式：
+
+```powershell
+cd web
+npm install
+npm start
+```
+
+然后打开：
+
+```text
+http://localhost:3000
+```
+
+说明：
+
+- 使用 Windows 身份验证连接本机 SQL Server，不需要在代码或 `.env` 中写入 `sa` 密码。
+- 需要先执行 `sql/01_schema.sql` 到 `sql/04_demo.sql`。
+- 需要本机已安装 ODBC Driver 17 for SQL Server（SQL Server 安装时通常已安装）。
+- 如果实例不是 `localhost`，可以复制 `web/.env.example` 为 `web/.env`，修改 `DB_SERVER` / `DB_NAME`。
+- 当前 Web 原型使用演示用户 `demo`，尚未实现真实登录和权限管理。
+
 ## 文档
 
 - [需求分析](docs/requirements.md)
@@ -140,6 +194,7 @@ GO
 - 自动算分、体质判定、方案匹配存储过程
 - 9 种体质、18 道题、9 套方案的演示数据
 - 完整测评和历史查询演示
+- Node.js Web 交互原型：逐题作答、结果、调养方案、历史记录
 - 需求分析、功能模块、E-R、实验报告文档
 
 后续可扩展：
@@ -152,6 +207,6 @@ GO
 
 ## 说明
 
-- 当前种子用户密码字段为占位值，未实现真实登录鉴权。
-- 当前演示以数据库层和 SSMS 为主，尚未实现 Web 前端。
+- 当前已实现 Web 交互原型，使用演示用户 `demo`，尚未实现真实登录鉴权。
+- Web 原型通过 Windows 身份验证连接本地 SQL Server，不在代码中保存数据库密码。
 - 演示数据仅用于课程展示，不构成医疗建议。

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TallySage · 中医体质自评与调养随访</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-glow"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#home" aria-label="TallySage 首页">
+        <span class="brand-mark">T</span>
+        <span class="brand-text">TallySage</span>
+      </a>
+
+      <nav class="nav" aria-label="主导航">
+        <a href="#home" data-nav="home">首页</a>
+        <a href="#quiz" data-nav="quiz">体质测评</a>
+        <a href="#quick" data-nav="quick">快速输入</a>
+        <a href="#history" data-nav="history">历史记录</a>
+        <a href="#about" data-nav="about">项目说明</a>
+      </nav>
+
+      <div class="user-chip" title="当前演示用户">
+        <span class="dot"></span>
+        <span id="user-name">demo</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- ================= 首页 ================= -->
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">TALLY SAGE · 中医体质自评</div>
+          <h1>九种体质，<br /><span>一次看清</span></h1>
+          <p class="hero-desc">
+            回答 18 道体质自评题，系统自动汇总得分、判定主要体质，并为你匹配调养方案。
+            每一次测评都会留下记录，方便回看变化。
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="hero-start">
+              开始测评 <span aria-hidden="true">→</span>
+            </button>
+            <button class="btn btn-ghost" id="hero-quick">快速输入</button>
+            <button class="btn btn-ghost" id="hero-history">查看历史记录</button>
+          </div>
+          <p class="hero-note">仅用于体质自评与调养科普，不做疾病诊断、不开处方。</p>
+        </div>
+
+        <div class="hero-visual">
+          <div class="ring-card">
+            <svg class="ring-svg" viewBox="0 0 420 420" role="img" aria-label="九种体质环形示意">
+              <circle class="ring-orbit" cx="210" cy="210" r="150" />
+              <circle class="ring-core" cx="210" cy="210" r="92" />
+              <circle class="ring-node" cx="210" cy="60" r="8" />
+              <circle class="ring-node" cx="306.4" cy="95.1" r="8" />
+              <circle class="ring-node active" cx="357.7" cy="184" r="12" />
+              <circle class="ring-node" cx="339.9" cy="285" r="8" />
+              <circle class="ring-node" cx="261.3" cy="351" r="8" />
+              <circle class="ring-node" cx="158.7" cy="351" r="8" />
+              <circle class="ring-node" cx="80.1" cy="285" r="8" />
+              <circle class="ring-node" cx="62.3" cy="184" r="8" />
+              <circle class="ring-node" cx="113.6" cy="95.1" r="8" />
+            </svg>
+            <div class="ring-center">
+              <strong>9</strong>
+              <span>种体质</span>
+            </div>
+          </div>
+          <div class="float-tag float-tag-a">自动算分</div>
+          <div class="float-tag float-tag-b">匹配调养方案</div>
+        </div>
+      </div>
+
+      <div class="stats-row" aria-label="项目数据">
+        <div class="stat">
+          <strong id="stat-types">9</strong>
+          <span>种体质类型</span>
+        </div>
+        <div class="stat">
+          <strong id="stat-questions">18</strong>
+          <span>道自评题目</span>
+        </div>
+        <div class="stat">
+          <strong id="stat-plans">9</strong>
+          <span>套调养方案</span>
+        </div>
+        <div class="stat">
+          <strong>1</strong>
+          <span>次完整闭环</span>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <span class="section-kicker">HOW IT WORKS</span>
+        <h2>三步完成一次体质自评</h2>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step">
+          <span class="step-no">01</span>
+          <h3>逐题作答</h3>
+          <p>根据最近一段时间的真实感受，从“从不”到“总是”选择。</p>
+        </div>
+        <div class="step">
+          <span class="step-no">02</span>
+          <h3>自动判定</h3>
+          <p>存储过程按体质类型汇总得分，取最高分作为主要体质。</p>
+        </div>
+        <div class="step">
+          <span class="step-no">03</span>
+          <h3>匹配调养</h3>
+          <p>自动匹配对应调养方案，并保存测评记录，方便后续随访。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 问卷 ================= -->
+    <section id="view-quiz" class="view">
+      <div class="quiz-wrap">
+        <div class="quiz-head">
+          <div>
+            <div class="eyebrow">体质自评</div>
+            <h2>最近一段时间，你有这些感受吗？</h2>
+          </div>
+          <div class="quiz-count">
+            <strong id="q-current">1</strong>
+            <span>/ <span id="q-total">18</span></span>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="quiz-progress"></div>
+        </div>
+
+        <div class="question-card">
+          <div class="question-meta">
+            <span class="type-pill" id="q-type">平和质</span>
+            <span class="question-index" id="q-index-label">第 1 题</span>
+          </div>
+
+          <h3 id="q-text">题目加载中...</h3>
+
+          <div class="options" id="q-options" role="group" aria-label="答题选项"></div>
+
+          <div class="quiz-actions">
+            <button class="btn btn-ghost" id="quiz-prev">← 上一题</button>
+            <button class="btn btn-primary" id="quiz-next">下一题 →</button>
+          </div>
+
+          <p class="quiz-hint" id="quiz-hint">请选择一个最符合你近期状态的选项</p>
+        </div>
+
+        <div class="quiz-foot">共 18 题，预计 1–2 分钟完成</div>
+      </div>
+    </section>
+
+    <!-- ================= 快速输入 ================= -->
+    <section id="view-quick" class="view">
+      <div class="quick-wrap">
+        <div class="section-head left">
+          <span class="section-kicker">QUICK INPUT</span>
+          <h2>一次输入，直接看结果</h2>
+          <p>按题目顺序输入 18 个 1–5 的分数，用空格或逗号分隔，一次提交即可。</p>
+        </div>
+
+        <div class="quick-card">
+          <label for="quick-input">18 个分数</label>
+          <textarea
+            id="quick-input"
+            rows="4"
+            spellcheck="false"
+            placeholder="例如：2 2 5 5 2 2 2 2 2 2 2 2 2 2 2 2 2 2"
+          ></textarea>
+
+          <div class="quick-actions">
+            <button class="btn btn-primary" id="quick-submit">提交并查看结果</button>
+            <button class="btn btn-ghost" id="quick-example">填入示例</button>
+          </div>
+
+          <p class="quick-hint" id="quick-hint">共 18 个分数，范围 1–5；顺序与问卷题目一致。</p>
+        </div>
+
+        <details class="quick-details">
+          <summary>查看 18 道题顺序</summary>
+          <ol id="quick-question-list"></ol>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================= 结果 ================= -->
+    <section id="view-result" class="view">
+      <div class="result-wrap">
+        <div class="result-head">
+          <div>
+            <div class="eyebrow">测评结果</div>
+            <h2>你的体质自评已完成</h2>
+          </div>
+          <button class="btn btn-ghost" id="result-back-history">查看历史</button>
+        </div>
+
+        <div class="result-hero">
+          <div class="result-main">
+            <span class="result-label">主要体质</span>
+            <strong id="result-type">—</strong>
+            <p id="result-date">—</p>
+          </div>
+          <div class="result-metrics">
+            <div>
+              <span>总分</span>
+              <strong id="result-total">—</strong>
+            </div>
+            <div>
+              <span>匹配方案</span>
+              <strong id="result-plan">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-grid">
+          <div class="card">
+            <div class="card-head">
+              <h3>各体质得分</h3>
+              <span>最高分即主要体质</span>
+            </div>
+            <div id="score-chart" class="score-chart"></div>
+          </div>
+
+          <div class="card plan-card">
+            <div class="card-head">
+              <h3>调养建议</h3>
+              <span id="plan-name">—</span>
+            </div>
+            <div id="plan-content" class="plan-content"></div>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button class="btn btn-primary" id="result-restart">再测一次</button>
+          <button class="btn btn-ghost" id="result-history">查看历史记录</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 历史 ================= -->
+    <section id="view-history" class="view">
+      <div class="history-wrap">
+        <div class="section-head left">
+          <span class="section-kicker">HISTORY</span>
+          <h2>历史测评记录</h2>
+          <p>每一次测评都会保存主要体质、调养方案和总分。</p>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </section>
+
+    <!-- ================= 关于 ================= -->
+    <section id="view-about" class="view">
+      <div class="about-wrap">
+        <div class="section-head left">
+          <span class="section-kicker">ABOUT</span>
+          <h2>关于 TallySage</h2>
+          <p>一个面向中医体质自评与调养随访的数据库课程项目。</p>
+        </div>
+
+        <div class="about-grid">
+          <div class="card">
+            <h3>项目定位</h3>
+            <p>通过结构化问卷完成体质自评，由数据库存储过程自动算分、判定主要体质并匹配调养方案，同时保存历史测评记录。</p>
+            <p class="muted">仅用于体质自评与健康调养科普，不做疾病诊断、不开具药物处方。</p>
+          </div>
+          <div class="card">
+            <h3>数据与逻辑</h3>
+            <ul class="clean-list">
+              <li>6 张核心表：用户、体质、题目、方案、测评、答题</li>
+              <li>3 个存储过程：提交测评、查询结果、查询历史</li>
+              <li>9 种体质、18 道题、9 套调养方案</li>
+              <li>SQL Server 2019 + T-SQL + Node.js 交互原型</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>当前边界</h3>
+            <ul class="clean-list">
+              <li>当前使用演示用户 <code>demo</code></li>
+              <li>未实现真实登录与权限管理</li>
+              <li>管理端维护仍通过 SQL / SSMS 完成</li>
+              <li>计分规则为课程作业简化版</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>TallySage · 中医体质自评与调养随访</span>
+    <span>数据库课程设计 · SQL Server 2019</span>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
